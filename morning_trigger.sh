@@ -43,3 +43,18 @@ fi
 trap 'rmdir "$LOCK" 2>/dev/null' EXIT
 echo "▶ morning_trigger $(date '+%Y-%m-%d %H:%M')：今日資料未就緒（history=$HAS ahead=${AHEAD}），呼叫 run_update"
 WAIT_TODAY_MAX="${WAIT_TODAY_MAX:-90}" /bin/bash "$RUN"
+
+# 12-17：整理完成（今天那晚已進 history 且沒有未推 commit）跳 macOS 通知，使用者看到即可闔蓋出門；
+# 未完成不通知，2 分鐘後下一輪再試。MT_NOTIFY 可覆寫通知指令（測試用）。
+HAS2=$(/usr/bin/python3 -c 'import json,sys
+try:
+    n=json.load(open(sys.argv[1],encoding="utf-8")).get("nights")
+    print("YES" if isinstance(n,dict) and sys.argv[2] in n else "NO")
+except Exception:
+    print("NO")' "$SD/sleep_v3_history.json" "$TODAY")
+if [ "$HAS2" = "YES" ] && ! git -C "$SD" status -sb 2>/dev/null | head -1 | grep -q 'ahead'; then
+    echo "✅ morning_trigger $(date '+%H:%M')：今日資料已更新，已發通知"
+    if [ -n "${MT_NOTIFY:-}" ]; then "$MT_NOTIFY"; else
+        /usr/bin/osascript -e 'display notification "約 1 分鐘後手機開 Sleep 頁可看戰力，可以闔上蓋子了" with title "睡眠資料已更新" sound name "Glass"'
+    fi
+fi
