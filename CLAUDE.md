@@ -25,7 +25,7 @@ A personal sleep analytics dashboard. An iPhone Shortcut exports raw Apple Healt
 4. `update_dashboard_v3_live.py` injects `const RAW` / `V3_NIGHTS` into `sleep_dashboard_v3_live.html`, commits and pushes via SSH (`~/.ssh/github_ed25519`) with post-push verification
 5. End of `run_update.sh`: retries any unpushed commit up to 3 times (laptop sleeping mid-run is common; a "⏸" in the log is normal)
 
-LaunchAgent `~/Library/LaunchAgents/com.sleep.dashboard.update.plist`: 09:30 and 22:00 plus `RunAtLoad`. Idempotent; no new data → no commit.
+LaunchAgent `~/Library/LaunchAgents/com.sleep.dashboard.update.plist`: 09:30 and 22:00 plus `RunAtLoad`. Idempotent; no new data → no commit. Since 2026-12-17 also `com.sleep.dashboard.morning` → `morning_trigger.sh` every 120 s, active 06:00–09:19 only, runs `run_update.sh` when today's night is missing from history or commits are unpushed, then posts a macOS notification on success.
 
 Manual run: `bash ~/sleep-dashboard/run_update.sh` (logs: `update.log`, `update_error.log`).
 
