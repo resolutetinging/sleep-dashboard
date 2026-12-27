@@ -2759,8 +2759,9 @@ function updateSleepDebt(allData) {
   const dow = now.getDay();
   const startOfWeek = new Date(now);
   startOfWeek.setDate(now.getDate() - (dow === 0 ? 6 : dow - 1));
-  const weekStart = startOfWeek.toISOString().slice(0, 10);
-  const today = now.toISOString().slice(0, 10);
+  const _ymd = x => x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0');
+  const weekStart = _ymd(startOfWeek);
+  const today = _ymd(now);
   let weekTotal = 0, weekDays = 0;
   base.forEach(d => {
     if (d.date >= weekStart && d.date <= today) { weekTotal += d.total_min; weekDays++; }
