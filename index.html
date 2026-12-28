@@ -1115,8 +1115,7 @@ setInterval(readCombat,2000);
 var CI={};var TC='rgba(40,38,32,.07)',LC='#a8a39b';
 // 啟動時初始化：只有今日計算的值才使用，避免昨日 stale 值造成顏色閃爍
 (function(){
-  var todayStr=new Date().toISOString().slice(0,10);
-  if(localStorage.getItem('sas_combat_date')!==todayStr)return;
+  if(!combatDateOk(localStorage.getItem('sas_combat_date')))return;
   var s=parseInt(localStorage.getItem('sas_combat_weighted')||'0');
   if(s>0)updateCombat(s,true);
 })();
@@ -1136,6 +1135,8 @@ function updateDebt(h){
 /* DATA */
 function dkey(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function today(){return dkey(new Date());}
+/* sas_combat_date 改本地日期（12-28）。過渡：2027-01-01 前也接受舊版寫入的 UTC 今天（台北 00:00～07:59 舊版會寫成昨天日期），之後只認本地今天 */
+function combatDateOk(d){return d===today()||(today()<'2027-01-01'&&d===new Date().toISOString().slice(0,10));}
 function getReview(k){try{return JSON.parse(localStorage.getItem('review_'+k)||'null');}catch(e){return null;}}
 
 /* ── 分析期間（2026-10-16）──────────────────────────────────────────
@@ -2412,8 +2413,7 @@ function renderWeekStrip(moodMap){
 /* MAIN RENDER */
 var chartsDrawn=false;
 function renderOv(){
-  var todayStr=new Date().toISOString().slice(0,10);
-  var stored=localStorage.getItem('sas_combat_date')===todayStr?localStorage.getItem('sas_combat'):null;
+  var stored=combatDateOk(localStorage.getItem('sas_combat_date'))?localStorage.getItem('sas_combat'):null;
   if(stored&&!_combat)updateCombat(parseInt(stored),true);
 
   var moods=getMoods();
