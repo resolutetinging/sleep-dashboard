@@ -2854,7 +2854,7 @@ function updateCombatPower(totalDebt) {
   document.getElementById('combatNum').textContent = score;
   document.getElementById('combatNum').style.color = color;
   try{
-    var todayStr=today();
+    var _cd=new Date(), todayStr=_cd.getFullYear()+'-'+String(_cd.getMonth()+1).padStart(2,'0')+'-'+String(_cd.getDate()).padStart(2,'0');
     localStorage.setItem(sasKey('sas_combat'),String(score));
     localStorage.setItem(sasKey('sas_combat_weighted'),String(score));
     localStorage.setItem(sasKey('sas_combat_date'),todayStr);
